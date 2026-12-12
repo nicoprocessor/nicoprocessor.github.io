@@ -1,0 +1,10 @@
+{{define "content"}}
+<header class="page-head">
+  <h1>{{.T.Contact}}</h1>
+</header>
+<div class="prose">
+  <p>{{.Data.Intro}}</p>
+  <p><a href="mailto:{{.Site.Email}}">{{.Site.Email}}</a></p>
+  <p class="muted">{{.Data.GitHubLabel}}: <a href="{{.Site.GitHub}}" rel="me">{{.Site.GitHub}}</a></p>
+</div>
+{{end}}

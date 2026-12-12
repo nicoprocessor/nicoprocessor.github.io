@@ -1,0 +1,65 @@
+{{define "content"}}
+<section class="hero">
+  <h1>{{.Site.Name}}</h1>
+  <p class="lede">{{.Data.Tagline}}</p>
+  <p class="hero-links">
+    <a href="{{.Data.ContactURL}}">{{.T.Contact}}</a>
+    <span aria-hidden="true">·</span>
+    <a href="{{.Data.GitHub}}" rel="me">GitHub</a>
+  </p>
+</section>
+
+{{if .Data.Projects}}
+<section class="block">
+  <div class="block-head">
+    <h2>{{.T.LatestProjects}}</h2>
+    <a href="{{.Data.ProjectsURL}}">{{.T.All}}</a>
+  </div>
+  <ul class="posts">
+    {{range .Data.Projects}}<li>
+      <a class="post-link" href="{{.URL}}">
+        <span class="post-title">{{.Title}}</span>
+        <span class="post-meta">{{.DateLabel}}</span>
+      </a>
+      {{if .Summary}}<p class="post-summary">{{.Summary}}</p>{{end}}
+    </li>{{end}}
+  </ul>
+</section>
+{{end}}
+
+{{if .Data.Journal}}
+<section class="block">
+  <div class="block-head">
+    <h2>{{.T.LatestJournal}}</h2>
+    <a href="{{.Data.JournalURL}}">{{.T.All}}</a>
+  </div>
+  <ul class="posts">
+    {{range .Data.Journal}}<li>
+      <a class="post-link" href="{{.URL}}">
+        <span class="post-title">{{.Title}}</span>
+        <span class="post-meta">{{.DateLabel}}</span>
+      </a>
+      {{if .Summary}}<p class="post-summary">{{.Summary}}</p>{{end}}
+    </li>{{end}}
+  </ul>
+</section>
+{{end}}
+
+{{if .Data.Thoughts}}
+<section class="block">
+  <div class="block-head">
+    <h2>{{.T.LatestThoughts}}</h2>
+    <a href="{{.Data.ThoughtsURL}}">{{.T.All}}</a>
+  </div>
+  <ul class="posts">
+    {{range .Data.Thoughts}}<li>
+      <a class="post-link" href="{{.URL}}">
+        <span class="post-title">{{.Title}}</span>
+        <span class="post-meta">{{.DateLabel}}</span>
+      </a>
+      {{if .Summary}}<p class="post-summary">{{.Summary}}</p>{{end}}
+    </li>{{end}}
+  </ul>
+</section>
+{{end}}
+{{end}}

@@ -1,0 +1,21 @@
+{{define "content"}}
+<header class="page-head">
+  <h1>{{.Data.Heading}}</h1>
+  {{if .Data.Intro}}<p class="lede">{{.Data.Intro}}</p>{{end}}
+</header>
+
+{{if .Data.Posts}}
+<ul class="posts">
+  {{range .Data.Posts}}<li>
+    <a class="post-link" href="{{.URL}}">
+      <span class="post-title">{{.Title}}</span>
+      <span class="post-meta">{{.DateLabel}}</span>
+    </a>
+    {{if .Summary}}<p class="post-summary">{{.Summary}}</p>{{end}}
+    {{if .Tags}}<p class="tags">{{range .Tags}}<span>#{{.}}</span>{{end}}</p>{{end}}
+  </li>{{end}}
+</ul>
+{{else}}
+<p class="muted">{{.T.NoContent}}</p>
+{{end}}
+{{end}}

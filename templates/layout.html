@@ -1,0 +1,31 @@
+{{define "layout"}}<!doctype html>
+<html lang="{{.Lang}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{.Title}}</title>
+<meta name="description" content="{{.Description}}">
+<link rel="canonical" href="{{.Canonical}}">
+{{range .Alternates}}<link rel="alternate" hreflang="{{.Lang}}" href="{{.URL}}">
+{{end}}<meta name="color-scheme" content="light dark">
+<link rel="stylesheet" href="/static/style.css">
+<link rel="alternate" type="application/rss+xml" title="RSS" href="{{.RSS}}">
+</head>
+<body>
+<header class="wrap site-head">
+  <a class="brand" href="{{.Home}}">{{.Site.Name}}</a>
+  <nav class="nav" aria-label="Menu">
+    {{range .Nav}}<a href="{{.URL}}"{{if .Active}} aria-current="page"{{end}}>{{.Label}}</a>{{end}}
+    <a class="lang" href="{{.LangSwitch.URL}}" hreflang="{{if eq .Lang "it"}}en{{else}}it{{end}}">{{.LangSwitch.Label}}</a>
+  </nav>
+</header>
+<main class="wrap">
+{{template "content" .}}
+</main>
+<footer class="wrap site-foot">
+  <p>© {{.Year}} {{.Site.Name}}</p>
+  <p><a href="{{.RSS}}">RSS</a></p>
+</footer>
+</body>
+</html>
+{{end}}

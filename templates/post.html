@@ -1,0 +1,16 @@
+{{define "content"}}
+<article class="post">
+  <header class="post-head">
+    <p class="post-meta">
+      {{.Data.Post.DateLabel}}
+      {{if .Data.Post.Tags}}<span class="dot" aria-hidden="true">·</span>{{range .Data.Post.Tags}}<span class="tag">#{{.}}</span>{{end}}{{end}}
+    </p>
+    <h1>{{.Data.Post.Title}}</h1>
+    {{if .Data.Post.Summary}}<p class="lede">{{.Data.Post.Summary}}</p>{{end}}
+  </header>
+  <div class="prose">{{.Data.Post.HTML}}</div>
+  <footer class="post-foot">
+    <a href="{{.Data.BackURL}}">{{.Data.BackLabel}}</a>
+  </footer>
+</article>
+{{end}}
