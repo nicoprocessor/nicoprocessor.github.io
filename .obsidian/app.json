@@ -1,0 +1,11 @@
+{
+  "attachmentFolderPath": "media",
+  "newLinkFormat": "absolute",
+  "useMarkdownLinks": true,
+  "alwaysUpdateLinks": true,
+  "userIgnoreFilters": [
+    "dist/",
+    "static/",
+    "templates/"
+  ]
+}

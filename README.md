@@ -53,6 +53,24 @@ Al primo caricamento il server genera le varianti 480/960/1600 px, le comprime e
 
 La cache si rigenera da sola quando il file originale cambia. Per ripartire pulito: `rm -rf .cache/media`.
 
+## Scrivere da Obsidian
+
+Il repository è anche un vault Obsidian. Apri la cartella `sito` come vault: i markdown sono in `content/`, le immagini in `media/`.
+
+- Nuovo post: template `Templates/post.md` (attiva il core plugin Templates), poi spostalo in `content/it/<sezione>/`. Lo slug è il nome file.
+- Immagini: trascinale nel markdown. Finiscono in `media/` e Obsidian scrive `![](media/foto.png)`. Il sito accetta anche quella forma e la trasforma in `srcset`.
+- Tieni attivo "Use Markdown links" e "Absolute path in vault", già impostati in `.obsidian/app.json`. I wikilink `![[foto.png]]` non funzionano nel sito.
+- `draft: true` tiene il post fuori dal sito. Cambia in `false` quando è pronto.
+
+### Da iPhone
+
+1. Installa Obsidian e il plugin community **Obsidian Git**.
+2. "Clone an existing remote repo", URL `https://github.com/nicoprocessor/nicoprocessor.github.io.git`, token GitHub classico con scope `repo` (o fine-grained con Contents read/write).
+3. Scrivi il markdown, poi "Commit and push" dal plugin.
+4. La Action parte da sola, il sito si aggiorna in circa 30 secondi.
+
+I file di codice del sito restano visibili nel vault: sono cartelle, puoi ignorarle. Su iPhone conviene lavorare solo dentro `content/`.
+
 ## Contenuti demo
 
 Ci sono 7 pensieri, 4 progetti e 3 voci di giornale di esempio, in italiano e inglese, più due immagini in `media/`. Servono a vedere liste, immagini, tabelle, codice e citazioni con contenuti veri.

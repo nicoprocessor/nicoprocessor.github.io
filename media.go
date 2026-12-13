@@ -156,8 +156,12 @@ func (m *Media) generate(src string, width int) (string, error) {
 }
 
 // Info calcola srcset e dimensioni per un'immagine referenziata come /media/file.jpg.
+// Accetta anche media/file.jpg, forma usata da Obsidian con "percorso assoluto nel vault".
 func (m *Media) Info(publicPath string) (ImageInfo, bool) {
 	name, ok := strings.CutPrefix(publicPath, "/media/")
+	if !ok {
+		name, ok = strings.CutPrefix(publicPath, "media/")
+	}
 	if !ok || name == "" || strings.Contains(name, "/") || !filepath.IsLocal(name) {
 		return ImageInfo{}, false
 	}

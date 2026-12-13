@@ -80,6 +80,9 @@ func TestMediaInfo(t *testing.T) {
 	if _, ok := m.Info("/media/manca.png"); ok {
 		t.Fatal("Info ha accettato un file inesistente")
 	}
+	if got, ok := m.Info("media/foto.png"); !ok || got.Width != 960 {
+		t.Fatal("Info non accetta il link Obsidian media/foto.png")
+	}
 	if _, ok := m.Info("/media/../../etc/passwd"); ok {
 		t.Fatal("Info ha accettato un path non locale")
 	}

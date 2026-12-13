@@ -1,3 +1,5 @@
 .cache/
 /dist/
 /sito
+.obsidian/workspace*.json
+.obsidian/cache
