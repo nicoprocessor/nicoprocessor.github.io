@@ -36,6 +36,8 @@ type Post struct {
 	Draft     bool
 	HTML      template.HTML
 	URL       string
+	Role      string
+	Avatar    string
 }
 
 type Content struct {
@@ -172,6 +174,8 @@ type frontMatter struct {
 	Tags    []string `yaml:"tags"`
 	Draft   bool     `yaml:"draft"`
 	Slug    string   `yaml:"slug"`
+	Role    string   `yaml:"role"`
+	Avatar  string   `yaml:"avatar"`
 }
 
 func (c *Content) parse(path, lang, section, key string) (*Post, error) {
@@ -203,6 +207,10 @@ func (c *Content) parse(path, lang, section, key string) (*Post, error) {
 	if err != nil {
 		return nil, err
 	}
+	url := sectionPath(lang, section) + "/" + slug
+	if section == "pagine" {
+		url = pageURL(lang, key)
+	}
 	post := &Post{
 		Key:       key,
 		Slug:      slug,
@@ -215,7 +223,9 @@ func (c *Content) parse(path, lang, section, key string) (*Post, error) {
 		Tags:      meta.Tags,
 		Draft:     meta.Draft,
 		HTML:      template.HTML(buf.String()),
-		URL:       sectionPath(lang, section) + "/" + slug,
+		URL:       url,
+		Role:      meta.Role,
+		Avatar:    meta.Avatar,
 	}
 	return post, nil
 }

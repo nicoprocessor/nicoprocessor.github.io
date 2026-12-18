@@ -64,6 +64,23 @@ func (s *Site) sitemap(w http.ResponseWriter, r *http.Request) {
 		}
 	}
 
+	for _, def := range sitePages {
+		u := sitemapURL{}
+		for _, l := range []string{"it", "en"} {
+			if s.content.GetKey(l, "pagine", def.Key) == nil {
+				continue
+			}
+			loc := s.abs(pageURL(l, def.Key))
+			if u.Loc == "" {
+				u.Loc = loc
+			}
+			u.Alts = append(u.Alts, sitemapAlt{Rel: "alternate", Hreflang: l, Href: loc})
+		}
+		if u.Loc != "" {
+			urls = append(urls, u)
+		}
+	}
+
 	root := sitemapRoot{
 		Xmlns: "http://www.sitemaps.org/schemas/sitemap/0.9",
 		Xhtml: "http://www.w3.org/1999/xhtml",

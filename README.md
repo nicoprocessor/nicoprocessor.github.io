@@ -41,6 +41,11 @@ Testo in markdown.
 - Per la versione inglese usa lo stesso nome file in `content/en/pensieri/`. Se manca, il post resta solo in italiano e la lista inglese lo segnala.
 - Basta ricaricare la pagina: i contenuti sono riletti da disco quando i file cambiano.
 
+## Home e pagine
+
+- **Home**: `content/it/pagine/home.md` e `content/en/pagine/home.md`. Il body markdown è l'introduzione; front matter ammette `title` (nome mostrato), `role`, `avatar` (`media/foto.jpg`, opzionale) e `summary`.
+- **Pagine**: `content/it/pagine/*.md`. Le pagine attive sono `chi-sono`, `ora`, `colophon`, con URL `/chi-sono`, `/ora`, `/colophon` e in inglese `/en/about`, `/en/now`, `/en/colophon`. Compaiono nel menu **Altro**, con il titolo preso dal markdown. Per aggiungerne una nuova serve una riga in `sitePages` in `main.go`.
+
 ## Immagini
 
 Metti l'originale in `media/` e referenziala nel markdown:

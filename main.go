@@ -51,6 +51,7 @@ type labels struct {
 	NoContent      string
 	NotFound       string
 	LangSwitch     string
+	More           string
 }
 
 type pageData struct {
@@ -63,6 +64,8 @@ type pageData struct {
 	Canonical   string
 	RSS         string
 	Nav         []navLink
+	More        []navLink
+	MoreActive  bool
 	Alternates  []altLink
 	LangSwitch  navLink
 	Year        int
@@ -97,6 +100,7 @@ func labelsFor(lang string) labels {
 			NoContent:      "Nothing here yet.",
 			NotFound:       "Page not found",
 			LangSwitch:     "Italiano",
+			More:           "More",
 		}
 	}
 	return labels{
@@ -114,6 +118,7 @@ func labelsFor(lang string) labels {
 		NoContent:      "Ancora niente qui.",
 		NotFound:       "Pagina non trovata",
 		LangSwitch:     "English",
+		More:           "Altro",
 	}
 }
 
@@ -148,6 +153,31 @@ func sectionPath(lang, section string) string {
 		return "/" + section
 	}
 	return "/"
+}
+
+// Pagine singole in content/<lang>/pagine/<Key>.md. Lo slug può cambiare per lingua.
+type pageDef struct {
+	Key string
+	IT  string
+	EN  string
+}
+
+var sitePages = []pageDef{
+	{Key: "chi-sono", IT: "/chi-sono", EN: "/en/about"},
+	{Key: "ora", IT: "/ora", EN: "/en/now"},
+	{Key: "colophon", IT: "/colophon", EN: "/en/colophon"},
+}
+
+func pageURL(lang, key string) string {
+	for _, p := range sitePages {
+		if p.Key == key {
+			if lang == "en" {
+				return p.EN
+			}
+			return p.IT
+		}
+	}
+	return homePath(lang)
 }
 
 func (s *Site) path(lang, section, slug string) string {
@@ -185,16 +215,40 @@ func (s *Site) newPage(lang, section, slug string) *pageData {
 			{Label: t.Projects, URL: sectionPath(lang, "progetti"), Active: section == "progetti"},
 			{Label: t.Thoughts, URL: sectionPath(lang, "pensieri"), Active: section == "pensieri"},
 			{Label: t.Journal, URL: sectionPath(lang, "giornale"), Active: section == "giornale"},
-			{Label: t.Contact, URL: contactPath(lang), Active: section == "contatti"},
 		},
 	}
-	p.Canonical = s.abs(s.path(lang, section, slug))
-	p.Alternates = []altLink{{Lang: lang, URL: p.Canonical}}
+	for _, def := range sitePages {
+		if post := s.content.GetKey(lang, "pagine", def.Key); post != nil {
+			p.More = append(p.More, navLink{
+				Label:  post.Title,
+				URL:    pageURL(lang, def.Key),
+				Active: section == "pagine" && slug == def.Key,
+			})
+		}
+	}
+	p.More = append(p.More, navLink{Label: t.Contact, URL: contactPath(lang), Active: section == "contatti"})
+	p.MoreActive = section == "pagine" || section == "contatti"
 
 	other := "en"
 	if lang == "en" {
 		other = "it"
 	}
+
+	if section == "pagine" {
+		p.Canonical = s.abs(pageURL(lang, slug))
+		p.Alternates = []altLink{{Lang: lang, URL: p.Canonical}}
+		otherURL := s.abs(homePath(other))
+		if s.content.GetKey(other, "pagine", slug) != nil {
+			otherURL = s.abs(pageURL(other, slug))
+			p.Alternates = append(p.Alternates, altLink{Lang: other, URL: otherURL})
+		}
+		p.LangSwitch = navLink{Label: t.LangSwitch, URL: otherURL}
+		return p
+	}
+
+	p.Canonical = s.abs(s.path(lang, section, slug))
+	p.Alternates = []altLink{{Lang: lang, URL: p.Canonical}}
+
 	equivalent := slug == ""
 	otherURL := s.abs(sectionPath(other, section))
 	if slug == "" {
@@ -225,6 +279,11 @@ func (s *Site) render(w http.ResponseWriter, status int, name string, p *pageDat
 }
 
 type homeData struct {
+	Name               string
+	Role               string
+	Avatar             string
+	AvatarSrcset       string
+	Bio                template.HTML
 	Tagline            string
 	Email              string
 	GitHub             string
@@ -240,6 +299,7 @@ func (s *Site) home(lang string) http.HandlerFunc {
 	return func(w http.ResponseWriter, r *http.Request) {
 		p := s.newPage(lang, "home", "")
 		d := &homeData{
+			Name:        s.cfg.Name,
 			Email:       s.cfg.Email,
 			GitHub:      s.cfg.GitHub,
 			ProjectsURL: sectionPath(lang, "progetti"),
@@ -250,17 +310,56 @@ func (s *Site) home(lang string) http.HandlerFunc {
 			Thoughts:    limit(s.content.List(lang, "pensieri"), 3),
 			Journal:     limit(s.content.List(lang, "giornale"), 3),
 		}
+		if home := s.content.GetKey(lang, "pagine", "home"); home != nil {
+			if home.Title != "" {
+				d.Name = home.Title
+			}
+			d.Role = home.Role
+			d.Bio = home.HTML
+			if home.Avatar != "" {
+				if info, ok := s.media.Info(home.Avatar); ok {
+					d.Avatar = info.Src
+					d.AvatarSrcset = info.Srcset
+				}
+			}
+			if home.Summary != "" {
+				p.Description = home.Summary
+			}
+		}
 		if lang == "en" {
-			p.Title = s.cfg.Name + " — personal site"
-			p.Description = "Projects, thoughts and opinions by " + s.cfg.Name + "."
+			p.Title = d.Name + " — personal site"
+			if p.Description == "" {
+				p.Description = "Projects, thoughts and opinions by " + d.Name + "."
+			}
 			d.Tagline = "I write software. This is where I keep projects and thoughts."
 		} else {
-			p.Title = s.cfg.Name + " — sito personale"
-			p.Description = "Progetti, pensieri e opinioni di " + s.cfg.Name + "."
+			p.Title = d.Name + " — sito personale"
+			if p.Description == "" {
+				p.Description = "Progetti, pensieri e opinioni di " + d.Name + "."
+			}
 			d.Tagline = "Scrivo software. Qui raccolgo progetti e pensieri."
 		}
 		p.Data = d
 		s.render(w, http.StatusOK, "home", p)
+	}
+}
+
+type pageDataContent struct {
+	Post *Post
+}
+
+func (s *Site) page(lang, key string) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		post := s.content.GetKey(lang, "pagine", key)
+		if post == nil {
+			s.renderNotFound(w, r, lang)
+			return
+		}
+		p := s.newPage(lang, "pagine", key)
+		p.Title = post.Title + " — " + s.cfg.Name
+		p.Description = post.Summary
+		p.Data = &pageDataContent{Post: post}
+		s.render(w, http.StatusOK, "page", p)
 	}
 }
 
@@ -410,6 +509,11 @@ func (s *Site) routes() http.Handler {
 	mux.HandleFunc("GET /en/journal/{slug}", s.post("en", "giornale"))
 	mux.HandleFunc("GET /en/contact", s.contact("en"))
 
+	for _, def := range sitePages {
+		mux.HandleFunc("GET "+def.IT, s.page("it", def.Key))
+		mux.HandleFunc("GET "+def.EN, s.page("en", def.Key))
+	}
+
 	mux.HandleFunc("GET /sitemap.xml", s.sitemap)
 	mux.HandleFunc("GET /pensieri/rss.xml", s.rss("it"))
 	mux.HandleFunc("GET /en/thoughts/rss.xml", s.rss("en"))
@@ -461,7 +565,7 @@ func loadConfig() Config {
 
 func (s *Site) loadTemplates() {
 	s.tmpls = map[string]*template.Template{}
-	for _, name := range []string{"home", "list", "post", "contatti", "404"} {
+	for _, name := range []string{"home", "list", "post", "page", "contatti", "404"} {
 		s.tmpls[name] = template.Must(template.ParseFiles("templates/layout.html", "templates/"+name+".html"))
 	}
 }

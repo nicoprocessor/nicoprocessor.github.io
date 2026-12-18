@@ -1,7 +1,13 @@
 {{define "content"}}
 <section class="hero">
-  <h1>{{.Site.Name}}</h1>
-  <p class="lede">{{.Data.Tagline}}</p>
+  <div class="identity">
+    {{if .Data.Avatar}}<img class="avatar" src="{{.Data.Avatar}}" srcset="{{.Data.AvatarSrcset}}" sizes="56px" width="56" height="56" alt="">{{end}}
+    <div>
+      <h1>{{.Data.Name}}</h1>
+      {{if .Data.Role}}<p class="role">{{.Data.Role}}</p>{{end}}
+    </div>
+  </div>
+  {{if .Data.Bio}}<div class="prose intro">{{.Data.Bio}}</div>{{else}}<p class="lede">{{.Data.Tagline}}</p>{{end}}
   <p class="hero-links">
     <a href="{{.Data.ContactURL}}">{{.T.Contact}}</a>
     <span aria-hidden="true">·</span>

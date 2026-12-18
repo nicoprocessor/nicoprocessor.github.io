@@ -32,6 +32,12 @@ func TestBuild(t *testing.T) {
 		"giornale.html",
 		"giornale/oggi.html",
 		"en/journal/today.html",
+		"chi-sono.html",
+		"ora.html",
+		"colophon.html",
+		"en/about.html",
+		"en/now.html",
+		"en/colophon.html",
 		"404.html",
 		"sitemap.xml",
 		"pensieri/rss.xml",
@@ -50,6 +56,17 @@ func TestBuild(t *testing.T) {
 	}
 	if !strings.Contains(string(home), "Giornale") || !strings.Contains(string(home), "https://example.com") {
 		t.Fatal("home senza sezione giornale o canonical")
+	}
+	if !strings.Contains(string(home), "Ciao, sono Nico") || !strings.Contains(string(home), "Altro") {
+		t.Fatal("home senza bio markdown o menu Altro")
+	}
+
+	page, err := os.ReadFile(filepath.Join(out, "chi-sono.html"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.Contains(string(page), "<h1>Chi sono</h1>") {
+		t.Fatal("pagina Chi sono non renderizzata")
 	}
 
 	post, err := os.ReadFile(filepath.Join(out, "giornale", "oggi.html"))

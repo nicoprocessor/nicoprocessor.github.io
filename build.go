@@ -64,6 +64,11 @@ func (s *Site) buildRoutes() []string {
 				routes = append(routes, post.URL)
 			}
 		}
+		for _, def := range sitePages {
+			if s.content.GetKey(lang, "pagine", def.Key) != nil {
+				routes = append(routes, pageURL(lang, def.Key))
+			}
+		}
 	}
 	return routes
 }

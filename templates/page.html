@@ -1,0 +1,9 @@
+{{define "content"}}
+<article class="post">
+  <header class="post-head">
+    <h1>{{.Data.Post.Title}}</h1>
+    {{if .Data.Post.Summary}}<p class="lede">{{.Data.Post.Summary}}</p>{{end}}
+  </header>
+  <div class="prose">{{.Data.Post.HTML}}</div>
+</article>
+{{end}}
